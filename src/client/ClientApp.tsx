@@ -5,19 +5,42 @@ import Discover from "./pages/Discover";
 import Appointments from "./pages/Appointments";
 import Favorites from "./pages/Favorites";
 import Profile from "./pages/Profile";
+import AuthPage from "./pages/Auth";
 
-type Page = "discover" | "appointments" | "favorites" | "profile";
+type Page = "discover" | "appointments" | "favorites" | "messages" | "profile" | "auth";
 
 export default function ClientApp() {
   const [page, setPage] = useState<Page>("discover");
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [intendedPage, setIntendedPage] = useState<Page | null>(null);
+
+  const handleNavigate = (newPage: string) => {
+    const p = newPage as Page;
+    if (!isAuthenticated && p !== "discover" && p !== "auth") {
+      setIntendedPage(p);
+      setPage("auth");
+    } else {
+      setPage(p);
+    }
+  };
+
+  const handleLoginSuccess = () => {
+    setIsAuthenticated(true);
+    setPage(intendedPage || "discover");
+    setIntendedPage(null);
+  };
+
+  if (page === "auth") {
+    return <AuthPage onLoginSuccess={handleLoginSuccess} />;
+  }
 
   const renderPage = () => {
     switch (page) {
-      case "discover":      return <Discover />;
+      case "discover":      return <Discover onRequireAuth={() => handleNavigate("auth")} isAuthenticated={isAuthenticated} />;
       case "appointments":  return <Appointments />;
       case "favorites":     return <Favorites />;
-      case "profile":       return <Profile />;
-      default:              return <Discover />;
+      case "profile":       return <Profile onLogout={() => { setIsAuthenticated(false); setPage("discover"); }} />;
+      default:              return <Discover onRequireAuth={() => handleNavigate("auth")} isAuthenticated={isAuthenticated} />;
     }
   };
 
@@ -27,7 +50,11 @@ export default function ClientApp() {
     <div className="flex min-h-screen bg-white">
       {/* Fixed sidebar — desktop only */}
       <div className="hidden md:block">
-        <ClientSidebar active={page} onNavigate={(p) => setPage(p as Page)} />
+        <ClientSidebar 
+          active={page} 
+          onNavigate={handleNavigate} 
+          isAuthenticated={isAuthenticated} 
+        />
       </div>
 
       {/* Main content area */}
@@ -40,7 +67,10 @@ export default function ClientApp() {
       </main>
 
       {/* Mobile bottom nav */}
-      <ClientMobileNav active={page} onNavigate={(p) => setPage(p as Page)} />
+      <ClientMobileNav 
+        active={page} 
+        onNavigate={handleNavigate} 
+      />
     </div>
   );
 }

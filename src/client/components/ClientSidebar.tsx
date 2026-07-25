@@ -1,10 +1,9 @@
 import { currentUser } from "../data";
-
 interface Props {
   active: string;
   onNavigate: (page: string) => void;
+  isAuthenticated: boolean;
 }
-
 const NAV = [
   {
     id: "discover",
@@ -50,7 +49,7 @@ const NAV = [
   },
 ];
 
-export default function ClientSidebar({ active, onNavigate }: Props) {
+export default function ClientSidebar({ active, onNavigate, isAuthenticated }: Props) {
   return (
     <aside className="fixed left-0 top-0 z-40 flex h-screen w-[220px] flex-col border-r border-gray-200 bg-white">
       {/* Logo */}
@@ -92,21 +91,36 @@ export default function ClientSidebar({ active, onNavigate }: Props) {
 
       {/* User card */}
       <div className="border-t border-gray-100 px-4 py-4">
-        <div className="flex items-center gap-3">
-          <div className="h-9 w-9 overflow-hidden rounded-full border border-gray-200">
-            <img
-              src={currentUser.avatar}
-              alt={currentUser.name}
-              className="h-full w-full object-cover"
-            />
+        {isAuthenticated ? (
+          <div className="flex items-center gap-3 cursor-pointer" onClick={() => onNavigate("profile")}>
+            <div className="h-9 w-9 overflow-hidden rounded-full border border-gray-200">
+              <img
+                src={currentUser.avatar}
+                alt={currentUser.name}
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13px] font-bold text-gray-800">{currentUser.name}</p>
+              <p className="text-[11px] text-gray-400 font-medium">
+                {currentUser.isPremium ? "Premium member" : "Member"}
+              </p>
+            </div>
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-bold text-gray-800">{currentUser.name}</p>
-            <p className="text-[11px] text-gray-400 font-medium">
-              {currentUser.isPremium ? "Premium member" : "Member"}
-            </p>
+        ) : (
+          <div className="flex items-center gap-3 cursor-pointer" onClick={() => onNavigate("auth")}>
+            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-gray-50">
+              <svg className="h-4 w-4 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13px] font-bold text-gray-800">Guest User</p>
+              <p className="text-[11px] font-medium text-emerald-600">Sign in to book</p>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </aside>
   );

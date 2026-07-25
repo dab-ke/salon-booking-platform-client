@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { currentUser, paymentMethods, defaultPreferences } from "../data";
 import type { ClientPreferences } from "../types";
-
-export default function Profile() {
+interface Props {
+  onLogout?: () => void;
+}
+export default function Profile({ onLogout }: Props = {}) {
   const [name, setName] = useState(currentUser.name);
   const [email, setEmail] = useState(currentUser.email);
   const [phone, setPhone] = useState(currentUser.phone);
@@ -219,7 +221,7 @@ export default function Profile() {
                   Sign out of your account on this device
                 </p>
               </div>
-              <button className="rounded-xl border border-gray-200 px-4 py-2.5 text-[13px] font-bold text-gray-600 transition hover:bg-gray-50 active:scale-95">
+              <button onClick={onLogout} className="rounded-xl border border-gray-200 px-4 py-2.5 text-[13px] font-bold text-gray-600 transition hover:bg-gray-50 active:scale-95">
                 Log Out
               </button>
             </div>

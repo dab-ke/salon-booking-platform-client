@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { businessListings } from "../data";
 import type { BusinessListing, ClientService } from "../types";
-
 const CATEGORIES = ["All", "Barbershop", "Hair Salon", "Nail Art"];
-
-export default function Discover() {
+interface Props {
+  isAuthenticated?: boolean;
+  onRequireAuth?: () => void;
+}
+export default function Discover({ isAuthenticated, onRequireAuth }: Props = {}) {
   const [selected, setSelected] = useState<BusinessListing>(businessListings[0]);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
@@ -19,15 +21,23 @@ export default function Discover() {
     return matchSearch && matchCat;
   });
 
+  const handleRequireAuth = () => {
+    if (!isAuthenticated && onRequireAuth) {
+      onRequireAuth();
+      return true;
+    }
+    return false;
+  };
   const toggleFav = (id: string) => {
+    if (handleRequireAuth()) return;
     setFavoriteIds((prev) => {
       const next = new Set(prev);
       next.has(id) ? next.delete(id) : next.add(id);
       return next;
     });
   };
-
   const handleSelect = (service: ClientService) => {
+    if (handleRequireAuth()) return;
     setBookedService(service);
     setTimeout(() => setBookedService(null), 2000);
   };
@@ -162,7 +172,7 @@ export default function Discover() {
               </svg>
               WhatsApp
             </a>
-            <button className="rounded-xl bg-emerald-500 px-8 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-600 active:scale-95">
+            <button onClick={() => handleRequireAuth()} className="rounded-xl bg-emerald-500 px-8 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-600 active:scale-95">
               Book Now
             </button>
             <button
